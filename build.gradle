@@ -1,0 +1,75 @@
+plugins {
+    id("java-library")
+    id("net.neoforged.moddev") version "2.0.107"
+}
+
+base {
+    archivesName = "wwopt"
+    group = "com.example.wwopt"
+    version = mod_version
+}
+
+neoForge {
+    version = neo_version
+
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+        }
+    }
+
+    runs {
+        configureEach {
+            systemProperty("forge.logging.markers", "REGISTRIES")
+        }
+        client {
+            client()
+        }
+        server {
+            server()
+        }
+    }
+}
+
+repositories {
+    maven { url = "https://maven.createmod.net" }
+    maven { url = "https://maven.blamejared.com" }
+}
+
+dependencies {
+    implementation("com.simibubi.create:create-${minecraft_version}:${create_version}") {
+        exclude group: "mezz.jei"
+        exclude group: "top.theillusivec4.curios"
+        exclude group: "maven.modrinth"
+        exclude group: "curse.maven"
+        exclude group: "cc.tweaked"
+        exclude group: "dev.ftb.mods"
+        exclude group: "info.journeymap"
+        exclude group: "xaero.lib"
+    }
+    compileOnly("net.createmod.catnip:Catnip-NeoForge-${minecraft_version}:${catnip_version}")
+    compileOnly("dev.engine-room.flywheel:flywheel-neoforge-api-${minecraft_version}:${flywheel_version}")
+    runtimeOnly("dev.engine-room.flywheel:flywheel-neoforge-${minecraft_version}:${flywheel_version}")
+}
+
+var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
+    var replaceProperties = [
+        mod_id            : mod_id,
+        mod_name          : mod_name,
+        mod_version       : mod_version,
+        mod_author        : mod_author,
+        mod_description   : mod_description,
+        neo_version       : neo_version,
+        minecraft_version : minecraft_version,
+    ]
+    inputs.properties(replaceProperties)
+    expand(replaceProperties)
+    from("src/main/templates")
+    into("build/generated/sources/modMetadata")
+}
+sourceSets.main.resources.srcDir(generateModMetadata)
+neoForge.ideSyncTask(generateModMetadata)
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(21)
+}
